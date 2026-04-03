@@ -1,0 +1,12 @@
+{
+  "name": "solar-tracker-dummy-data",
+  "version": "1.0.0",
+  "description": "Dummy data generator for Solar Tracker",
+  "main": "dummy_data_generator.js",
+  "scripts": {
+    "generate": "node dummy_data_generator.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.0.0"
+  }
+}

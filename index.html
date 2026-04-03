@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SolarTrack | Smart Solar Tracker</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="container">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="logo-area">
+        <div class="sun-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="5" fill="#FFB347" stroke="#FF8C00" stroke-width="1.5"/>
+            <path d="M12 2V4M12 20V22M4 12H2M6 6L4 4M18 6L20 4M6 18L4 20M18 18L20 20M22 12H20" stroke="#FFB347" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>SolarTrack</h1>
+          <p>IoT Solar Tracker • Real-time Monitoring</p>
+        </div>
+      </div>
+      <div class="status-badge">
+        <span class="pulse-dot"></span>
+        <span>Tracking Active</span>
+      </div>
+    </header>
+
+    <!-- MAIN ENERGY CARD -->
+    <div class="energy-card">
+      <div class="energy-left">
+        <span class="energy-label">Total Energy Harvested</span>
+        <div class="energy-value">
+          <span id="energyValue">0</span>
+          <span class="energy-unit">kWh</span>
+        </div>
+        <div class="energy-compare">
+          <span class="trend-up">▲ 24%</span> vs fixed panel
+        </div>
+      </div>
+      <div class="energy-right">
+        <div class="efficiency-ring">
+          <svg class="ring-svg" width="100" height="100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="6"/>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#FFB347" stroke-width="6" stroke-dasharray="264" stroke-dashoffset="34" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+          </svg>
+          <div class="ring-content">
+            <span class="efficiency-text">0%</span>
+            <span class="efficiency-label">efficiency</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- METRICS GRID -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-icon">⚡</div>
+        <div class="metric-info">
+          <span class="metric-title">Voltage</span>
+          <div class="metric-value-group">
+            <span class="metric-value" id="voltage">0</span>
+            <span class="metric-unit">V</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon">☀️</div>
+        <div class="metric-info">
+          <span class="metric-title">Solar Irradiance</span>
+          <div class="metric-value-group">
+            <span class="metric-value" id="intensity">0</span>
+            <span class="metric-unit">W/m²</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon">🔄</div>
+        <div class="metric-info">
+          <span class="metric-title">Panel Tilt</span>
+          <div class="metric-value-group">
+            <span class="metric-value" id="angle">0</span>
+            <span class="metric-unit">degrees</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon">🔋</div>
+        <div class="metric-info">
+          <span class="metric-title">Output Power</span>
+          <div class="metric-value-group">
+            <span class="metric-value" id="power">0</span>
+            <span class="metric-unit">Watts</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DUAL PANEL SECTION -->
+    <div class="dual-panel">
+      <div class="panel-visual-card">
+        <div class="card-header">
+          <h3>📐 Solar Panel Orientation</h3>
+          <span class="live-badge">LIVE</span>
+        </div>
+        <div class="panel-visual">
+          <div class="panel-base">
+            <div class="panel-surface" id="panelSurface">
+              <div class="panel-grid"></div>
+              <div class="panel-shine"></div>
+            </div>
+            <div class="panel-mount"></div>
+          </div>
+        </div>
+        <div class="angle-indicator">
+          <span>← East</span>
+          <div class="angle-track">
+            <div class="angle-fill" id="angleFill"></div>
+            <div class="angle-marker" id="angleMarker"></div>
+          </div>
+          <span>West →</span>
+        </div>
+        <div class="angle-text">Azimuth: <strong id="angleDisplay">0°</strong> from East</div>
+      </div>
+
+      <div class="sensor-card">
+        <div class="card-header">
+          <h3>🔍 LDR Sensor Array</h3>
+          <span class="live-badge">ACTIVE</span>
+        </div>
+        <div class="sensor-container">
+          <div class="sensor-row">
+            <div class="sensor-label">
+              <span class="sensor-dot left"></span>
+              Left Sensor
+            </div>
+            <div class="sensor-bar-wrapper">
+              <div class="sensor-bar">
+                <div class="sensor-fill left-fill" id="leftFill"></div>
+              </div>
+              <span class="sensor-value" id="leftValue">0</span>
+            </div>
+          </div>
+          <div class="sensor-row">
+            <div class="sensor-label">
+              <span class="sensor-dot right"></span>
+              Right Sensor
+            </div>
+            <div class="sensor-bar-wrapper">
+              <div class="sensor-bar">
+                <div class="sensor-fill right-fill" id="rightFill"></div>
+              </div>
+              <span class="sensor-value" id="rightValue">0</span>
+            </div>
+          </div>
+        </div>
+        <div class="balance-indicator" id="balanceText">
+          <span class="balance-icon">⚖️</span>
+          Waiting for data...
+        </div>
+        <div class="ldr-diff" id="ldrDiff">
+          Difference: <span>0</span> units
+        </div>
+      </div>
+    </div>
+
+    <!-- CHART SECTION -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <h3>Power Generation Curve</h3>
+          <p>Today's output trend (Watts)</p>
+        </div>
+        <button class="refresh-btn" id="refreshBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 4V10H17M1 20V14H7" stroke="currentColor" stroke-linecap="round"/>
+            <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" stroke="currentColor" stroke-linecap="round"/>
+          </svg>
+          Refresh
+        </button>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="powerChart"></canvas>
+      </div>
+      <div class="chart-footer">
+        <span>Last reading: <strong id="timestamp">just now</strong></span>
+        <span>Auto-update every 5s</span>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <p>Solar Tracking System | Arduino Uno + LDR Sensors + Servo Motor | IoT Ready</p>
+    </footer>
+  </div>
+
+  <!-- Scripts -->
+  <script src="firebase-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

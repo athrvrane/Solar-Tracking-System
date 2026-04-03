@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Firebase</title>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+</head>
+<body>
+    <h1>Testing Firebase Connection</h1>
+    <div id="status">Checking...</div>
+    <div id="data"></div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBq_j3GiQdpLoQC4G4cYsZhaM-mFu0Riwc",
+            authDomain: "solar-tracker-project.firebaseapp.com",
+            databaseURL: "https://solar-tracker-project-default-rtdb.firebaseio.com",
+            projectId: "solar-tracker-project",
+            storageBucket: "solar-tracker-project.firebasestorage.app",
+            messagingSenderId: "443166070637",
+            appId: "1:443166070637:web:f6b434b78760d90d826c64"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        
+        document.getElementById('status').innerHTML = '✅ Firebase Connected!';
+        
+        // Test write
+        db.ref('test').set({
+            message: 'Hello from Solar Tracker!',
+            timestamp: new Date().toISOString()
+        }).then(() => {
+            document.getElementById('data').innerHTML = '✅ Data written to database! Check your Firebase console Data tab.';
+        }).catch((error) => {
+            document.getElementById('data').innerHTML = '❌ Error: ' + error.message;
+        });
+    </script>
+</body>
+</html>
